@@ -12,6 +12,8 @@ export interface Miss {
     age: number | null;
     work: string;
     photoUrl?: string;
+    // Toutes les photos, la principale en premier.
+    photos: string[];
 }
 
 export interface Player {

@@ -1,5 +1,7 @@
 import {useMemo, useState} from "react";
-import {HeartIcon, MagnifyingGlassIcon} from "@heroicons/react/20/solid";
+import {HeartIcon, MagnifyingGlassIcon, PhotoIcon, PlayIcon} from "@heroicons/react/20/solid";
+import Carousel from "../components/Carousel.tsx";
+import Slideshow from "../components/Slideshow.tsx";
 import Sheet from "../components/Sheet.tsx";
 import {EmptyState, MissPhoto, ResultBadge} from "../components/ui.tsx";
 import {Miss} from "../lib/game.ts";
@@ -26,6 +28,7 @@ const Home = ({misses, loading, pickStateOf, onPick, goVotes, goLogin}: Props) =
     const [search, setSearch] = useState("");
     const [openId, setOpenId] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
+    const [slideshow, setSlideshow] = useState(false);
 
     const shown = useMemo(() => {
         const term = search.trim().toLowerCase();
@@ -51,6 +54,9 @@ const Home = ({misses, loading, pickStateOf, onPick, goVotes, goLogin}: Props) =
                     <h1 className="page-title">Les candidates</h1>
                     <p className="text-sm text-ink/60">{misses.length} miss régionales en lice</p>
                 </div>
+                {shown.some((m) => m.photos.length > 0) && <button type="button" onClick={() => setSlideshow(true)} className="btn-ghost !min-h-10 sm:order-last">
+                    <PlayIcon className="size-5"/> Diaporama
+                </button>}
                 <label className="relative block w-full sm:w-72">
                     <span className="sr-only">Filtrer les miss</span>
                     <MagnifyingGlassIcon className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-wine-700/50"/>
@@ -82,6 +88,10 @@ const Home = ({misses, loading, pickStateOf, onPick, goVotes, goLogin}: Props) =
                                     <span className="block truncate text-xs text-white/80">{m.name}{m.age ? `, ${m.age} ans` : ""}</span>
                                 </span>
                                 {m.field && <ResultBadge result={m.field} className="absolute left-2 top-2"/>}
+                                {m.photos.length > 1 && <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-full bg-wine-950/70 px-2 py-0.5 text-[11px] font-semibold text-white">
+                                    <PhotoIcon className="size-3.5"/>{m.photos.length}
+                                    <span className="sr-only"> photos</span>
+                                </span>}
                                 {state.kind === "picked" && <span title="Dans vos choix"
                                     className="absolute right-2 top-2 inline-flex size-7 items-center justify-center rounded-full bg-white text-wine-600 shadow">
                                     <HeartIcon className="size-4"/>
@@ -97,7 +107,9 @@ const Home = ({misses, loading, pickStateOf, onPick, goVotes, goLogin}: Props) =
                    title={opened ? `Miss ${opened.region}` : ""}
                    subtitle={opened ? `${opened.name}${opened.age ? `, ${opened.age} ans` : ""}` : undefined}>
                 {opened && openedState && <div className="grid gap-5 sm:grid-cols-2">
-                    <MissPhoto miss={opened} className="aspect-[3/4] w-full rounded-2xl"/>
+                    {opened.photos.length > 0
+                        ? <Carousel key={opened.id} photos={opened.photos} label={`Miss ${opened.region}`}/>
+                        : <MissPhoto miss={opened} className="aspect-[3/4] w-full rounded-2xl"/>}
                     <div className="flex flex-col gap-4">
                         {opened.field && <div><ResultBadge result={opened.field}/></div>}
                         {opened.work && <p className="text-ink/80">{opened.work}</p>}
@@ -124,6 +136,8 @@ const Home = ({misses, loading, pickStateOf, onPick, goVotes, goLogin}: Props) =
                     </div>
                 </div>}
             </Sheet>
+
+            <Slideshow open={slideshow} onClose={() => setSlideshow(false)} misses={shown}/>
         </section>
     );
 }

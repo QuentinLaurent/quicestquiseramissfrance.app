@@ -21,9 +21,11 @@ interface MissForm {
     age: string;
     work: string;
     photo: string;
+    // Autres photos, une par ligne.
+    photos: string;
 }
 
-const EMPTY_MISS: MissForm = {region: "", name: "", age: "", work: "", photo: ""};
+const EMPTY_MISS: MissForm = {region: "", name: "", age: "", work: "", photo: "", photos: ""};
 
 const button = "btn-ghost !min-h-9 !px-4";
 const primary = "btn-primary !min-h-9 !px-4";
@@ -139,6 +141,7 @@ const Admin = ({phase, edition, misses, users, reloadGame, reloadMisses, reloadP
                 age: missForm.age.trim() ? parseInt(missForm.age) : null,
                 work: missForm.work.trim(),
                 photo,
+                photos: missForm.photos.split("\n").map((line) => line.trim()).filter(Boolean),
             };
             return missForm.id
                 ? supabase.from('mf_misses').update(values).eq('id', missForm.id)
@@ -153,7 +156,7 @@ const Admin = ({phase, edition, misses, users, reloadGame, reloadMisses, reloadP
 
     const editMiss = async (miss: Miss) => {
         // La colonne photo brute (nom de fichier ou URL) n'est pas dans la liste affichée.
-        const {data} = await supabase.from('mf_misses').select('photo').eq('id', miss.id).single();
+        const {data} = await supabase.from('mf_misses').select('photo, photos').eq('id', miss.id).single();
         setPhotoFile(null);
         setMissForm({
             id: miss.id,
@@ -162,6 +165,7 @@ const Admin = ({phase, edition, misses, users, reloadGame, reloadMisses, reloadP
             age: miss.age === null ? "" : String(miss.age),
             work: miss.work,
             photo: data?.photo ?? "",
+            photos: (data?.photos ?? []).join("\n"),
         });
     }
 
@@ -261,11 +265,17 @@ const Admin = ({phase, edition, misses, users, reloadGame, reloadMisses, reloadP
                                onChange={(e) => setMissForm({...missForm, age: e.currentTarget.value})} className={input}/>
                         <input placeholder="Profession ou origine" aria-label="Profession ou origine" value={missForm.work}
                                onChange={(e) => setMissForm({...missForm, work: e.currentTarget.value})} className={input}/>
-                        <input placeholder="Photo : adresse web" aria-label="Photo : adresse web" value={missForm.photo}
+                        <input placeholder="Photo principale : adresse web" aria-label="Photo principale : adresse web" value={missForm.photo}
                                onChange={(e) => setMissForm({...missForm, photo: e.currentTarget.value})} className={input}/>
                         <label className="text-sm">
                             ou fichier&nbsp;
                             <input type="file" accept="image/*" onChange={(e) => setPhotoFile(e.currentTarget.files?.[0] ?? null)}/>
+                        </label>
+                        <label className="text-sm sm:col-span-2">
+                            Autres photos (une adresse ou un nom de fichier par ligne)
+                            <textarea rows={3} value={missForm.photos}
+                                      onChange={(e) => setMissForm({...missForm, photos: e.currentTarget.value})}
+                                      className="field mt-1 !w-full py-2 !text-sm"/>
                         </label>
                         <div className="flex gap-2 sm:col-span-2">
                             <button type="submit" disabled={busy} className={primary}>{missForm.id ? "Enregistrer" : "Ajouter"}</button>
