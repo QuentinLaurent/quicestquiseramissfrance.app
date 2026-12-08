@@ -11,6 +11,8 @@ export interface Miss {
     field: string;
     age: number | null;
     work: string;
+    // Présentation en quelques phrases, vide si elle n'a pas été saisie.
+    bio: string;
     photoUrl?: string;
     // Toutes les photos, la principale en premier.
     photos: string[];

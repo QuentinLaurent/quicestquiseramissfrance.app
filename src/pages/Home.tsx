@@ -1,5 +1,5 @@
 import {useMemo, useState} from "react";
-import {HeartIcon, MagnifyingGlassIcon, PhotoIcon, PlayIcon} from "@heroicons/react/20/solid";
+import {HeartIcon, MagnifyingGlassIcon, PlayIcon} from "@heroicons/react/20/solid";
 import Carousel from "../components/Carousel.tsx";
 import Slideshow from "../components/Slideshow.tsx";
 import Sheet from "../components/Sheet.tsx";
@@ -34,7 +34,7 @@ const Home = ({misses, loading, pickStateOf, onPick, goVotes, goLogin}: Props) =
         const term = search.trim().toLowerCase();
         if (!term) return misses;
         return misses.filter((m) =>
-            [m.name, m.work, m.region, m.field, m.age].some((value) => String(value ?? "").toLowerCase().includes(term))
+            [m.name, m.work, m.bio, m.region, m.field, m.age].some((value) => String(value ?? "").toLowerCase().includes(term))
         );
     }, [misses, search]);
 
@@ -79,25 +79,24 @@ const Home = ({misses, loading, pickStateOf, onPick, goVotes, goLogin}: Props) =
                 {shown.map((m) => {
                     const state = pickStateOf(m);
                     return (
-                        <li key={m.id}>
-                            <button type="button" onClick={() => setOpenId(m.id)}
-                                    className="group relative block w-full overflow-hidden rounded-2xl bg-wine-100 text-left shadow-sm ring-1 ring-black/5 transition active:scale-[0.98]">
-                                <MissPhoto miss={m} className="aspect-[3/4] w-full transition duration-300 group-hover:scale-105"/>
-                                <span className="absolute inset-x-0 bottom-0 block bg-gradient-to-t from-wine-950/95 via-wine-950/60 to-transparent px-3 pb-3 pt-12 text-white">
-                                    <span className="block font-display text-base font-bold leading-tight sm:text-lg">Miss {m.region}</span>
-                                    <span className="block truncate text-xs text-white/80">{m.name}{m.age ? `, ${m.age} ans` : ""}</span>
-                                </span>
-                                {m.field && <ResultBadge result={m.field} className="absolute left-2 top-2"/>}
-                                {m.photos.length > 1 && <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-full bg-wine-950/70 px-2 py-0.5 text-[11px] font-semibold text-white">
-                                    <PhotoIcon className="size-3.5"/>{m.photos.length}
-                                    <span className="sr-only"> photos</span>
-                                </span>}
-                                {state.kind === "picked" && <span title="Dans vos choix"
-                                    className="absolute right-2 top-2 inline-flex size-7 items-center justify-center rounded-full bg-white text-wine-600 shadow">
-                                    <HeartIcon className="size-4"/>
-                                    <span className="sr-only">Dans vos choix</span>
-                                </span>}
-                            </button>
+                        <li key={m.id} className="relative overflow-hidden rounded-2xl shadow-sm ring-1 ring-black/5">
+                            {/* Un clic sur la photo ouvre la fiche, un glissement change de photo. */}
+                            {m.photos.length > 0
+                                ? <Carousel photos={m.photos} label={`Miss ${m.region}`} compact onOpen={() => setOpenId(m.id)}/>
+                                : <MissPhoto miss={m} className="aspect-[3/4] w-full"/>}
+                            <span className="pointer-events-none absolute inset-x-0 bottom-0 block bg-gradient-to-t from-wine-950/95 via-wine-950/60 to-transparent px-3 pb-3 pt-12 pr-12 text-white">
+                                <span className="block font-display text-base font-bold leading-tight sm:text-lg">Miss {m.region}</span>
+                                <span className="block truncate text-xs text-white/80">{m.name}{m.age ? `, ${m.age} ans` : ""}</span>
+                            </span>
+                            {m.field && <ResultBadge result={m.field} className="pointer-events-none absolute left-2 top-2"/>}
+                            {state.kind === "picked" && <span title="Dans vos choix"
+                                className="pointer-events-none absolute right-2 top-2 inline-flex size-7 items-center justify-center rounded-full bg-white text-wine-600 shadow">
+                                <HeartIcon className="size-4"/>
+                                <span className="sr-only">Dans vos choix</span>
+                            </span>}
+                            {/* Ouvre la fiche au clavier ; transparent à la souris pour laisser passer glissements et flèches. */}
+                            <button type="button" onClick={() => setOpenId(m.id)} aria-label={`Voir la fiche de Miss ${m.region}`}
+                                    className={"absolute inset-0 rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-gold-300 " + (m.photos.length > 0 ? "pointer-events-none" : "")}/>
                         </li>
                     );
                 })}
@@ -113,6 +112,7 @@ const Home = ({misses, loading, pickStateOf, onPick, goVotes, goLogin}: Props) =
                     <div className="flex flex-col gap-4">
                         {opened.field && <div><ResultBadge result={opened.field}/></div>}
                         {opened.work && <p className="text-ink/80">{opened.work}</p>}
+                        {opened.bio && <p className="text-sm leading-relaxed text-ink/70">{opened.bio}</p>}
                         <div className="mt-auto flex flex-col gap-2">
                             {openedState.kind === "picked" && <p className="rounded-xl bg-wine-50 px-4 py-3 text-sm text-wine-800">
                                 Dans vos choix de la phase en cours ({openedState.slot}).

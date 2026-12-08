@@ -20,12 +20,13 @@ interface MissForm {
     name: string;
     age: string;
     work: string;
+    bio: string;
     photo: string;
     // Autres photos, une par ligne.
     photos: string;
 }
 
-const EMPTY_MISS: MissForm = {region: "", name: "", age: "", work: "", photo: "", photos: ""};
+const EMPTY_MISS: MissForm = {region: "", name: "", age: "", work: "", bio: "", photo: "", photos: ""};
 
 const button = "btn-ghost !min-h-9 !px-4";
 const primary = "btn-primary !min-h-9 !px-4";
@@ -140,6 +141,7 @@ const Admin = ({phase, edition, misses, users, reloadGame, reloadMisses, reloadP
                 name: missForm.name.trim(),
                 age: missForm.age.trim() ? parseInt(missForm.age) : null,
                 work: missForm.work.trim(),
+                bio: missForm.bio.trim(),
                 photo,
                 photos: missForm.photos.split("\n").map((line) => line.trim()).filter(Boolean),
             };
@@ -164,6 +166,7 @@ const Admin = ({phase, edition, misses, users, reloadGame, reloadMisses, reloadP
             name: miss.name,
             age: miss.age === null ? "" : String(miss.age),
             work: miss.work,
+            bio: miss.bio,
             photo: data?.photo ?? "",
             photos: (data?.photos ?? []).join("\n"),
         });
@@ -270,6 +273,12 @@ const Admin = ({phase, edition, misses, users, reloadGame, reloadMisses, reloadP
                         <label className="text-sm">
                             ou fichier&nbsp;
                             <input type="file" accept="image/*" onChange={(e) => setPhotoFile(e.currentTarget.files?.[0] ?? null)}/>
+                        </label>
+                        <label className="text-sm sm:col-span-2">
+                            Présentation
+                            <textarea rows={3} value={missForm.bio}
+                                      onChange={(e) => setMissForm({...missForm, bio: e.currentTarget.value})}
+                                      className="field mt-1 !w-full py-2 !text-sm"/>
                         </label>
                         <label className="text-sm sm:col-span-2">
                             Autres photos (une adresse ou un nom de fichier par ligne)

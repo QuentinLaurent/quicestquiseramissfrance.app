@@ -113,7 +113,7 @@ function App() {
 
     const loadMisses = useCallback(async () => {
         const {data, error} = await supabase.from('mf_misses')
-            .select('id, edition, region, name, age, work, photo, photos, result').order('region');
+            .select('id, edition, region, name, age, work, bio, photo, photos, result').order('region');
         if (error) throw error;
         setAllMisses(data.map((row) => ({
             id: row.id,
@@ -122,6 +122,7 @@ function App() {
             name: row.name,
             age: row.age,
             work: row.work,
+            bio: row.bio,
             field: row.result ?? "",
             photoUrl: photoUrl(row.photo),
             photos: [...new Set([row.photo, ...(row.photos ?? [])].map(photoUrl).filter((url): url is string => !!url))],
