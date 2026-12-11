@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useMemo, useState} from "react";
+import {useCallback, useEffect, useMemo, useRef, useState} from "react";
 import {Menu, MenuButton, MenuItem, MenuItems} from "@headlessui/react";
 import {BookOpenIcon, HeartIcon, TrophyIcon, UserGroupIcon} from "@heroicons/react/24/outline";
 import {
@@ -17,6 +17,8 @@ import Admin from "./pages/Admin.tsx";
 import Login from "./pages/Login.tsx";
 import {Avatar} from "./components/ui.tsx";
 import Chat from "./components/Chat.tsx";
+import Profile from "./components/Profile.tsx";
+import {AvatarContext} from "./lib/avatars.ts";
 import {candidatesFor, FINISHED_PHASE, Miss, PHASES, Player, VoteRecord} from "./lib/game.ts";
 import {photoUrl, supabase} from "./lib/supabase.ts";
 
@@ -79,6 +81,9 @@ function App() {
     const [votes, setVotes] = useState<VoteRecord[]>([]);
     const [users, setUsers] = useState<Player[]>([]);
     const [toast, setToast] = useState<Toast | null>(null);
+    const [avatars, setAvatars] = useState<Record<string, string>>({});
+    const avatarSync = useRef<string | null>(null);
+    const [profileOpen, setProfileOpen] = useState(false);
     const [online, setOnline] = useState(() => navigator.onLine);
 
     const navigate = useCallback((next: Page) => {
@@ -146,6 +151,8 @@ function App() {
         setToken(null);
         setWho(undefined);
         setVotes([]);
+        setAvatars({});
+        avatarSync.current = null;
         navigate("login");
     }, [navigate]);
 
@@ -214,6 +221,35 @@ function App() {
         if (token) loadVotes(token).catch(console.error);
     }, [token, edition, loadVotes]);
 
+    // Photos de profil : on ne redemande que celles qui ont changé depuis la dernière fois.
+    const loadAvatars = useCallback(async (current: string) => {
+        const {data, error} = await supabase.rpc('mf_avatars', {p_token: current, p_since: avatarSync.current});
+        if (error || !data.length) return;
+        const rows = data as { player_id: string, image: string | null, updated_at: string }[];
+        avatarSync.current = rows.reduce((latest, row) => row.updated_at > latest ? row.updated_at : latest, avatarSync.current ?? "");
+        setAvatars((previous) => {
+            const next = {...previous};
+            for (const row of rows) {
+                if (row.image) next[row.player_id] = row.image;
+                else delete next[row.player_id];
+            }
+            return next;
+        });
+    }, []);
+
+    useEffect(() => {
+        if (token) loadAvatars(token).catch(console.error);
+    }, [token, page, loadAvatars]);
+
+    const saveAvatar = async (image: string | null): Promise<string | null> => {
+        if (!token) return "Connectez-vous d'abord.";
+        const {error} = await supabase.rpc('mf_set_avatar', {p_token: token, p_image: image});
+        if (error) return error.message || "La photo n'a pas été enregistrée.";
+        await loadAvatars(token);
+        notify(true, image ? "Photo de profil enregistrée" : "Photo de profil retirée");
+        return null;
+    }
+
     // La liste des joueurs ne sert qu'à l'admin et n'est pas suivie en direct.
     useEffect(() => {
         if (page === "admin") loadPlayers().catch(console.error);
@@ -263,6 +299,7 @@ function App() {
     const showChrome = page !== "login";
 
     return (
+        <AvatarContext.Provider value={avatars}>
         <div className="flex min-h-dvh flex-col">
             <header className="sticky top-0 z-30 bg-wine-900 pt-[env(safe-area-inset-top)] text-white shadow-md">
                 <div className="mx-auto flex h-14 max-w-5xl items-center gap-3 px-4 sm:h-16">
@@ -287,13 +324,16 @@ function App() {
                         {who
                             ? <Menu as="div" className="relative">
                                 <MenuButton className="flex items-center gap-2 rounded-full p-1 pr-1 hover:bg-white/10 sm:pr-3">
-                                    <Avatar name={who.name}/>
+                                    <Avatar name={who.name} playerId={who.id}/>
                                     <span className="hidden max-w-32 truncate text-sm font-semibold sm:block">{who.name}</span>
                                     <span className="sr-only">Menu du compte</span>
                                 </MenuButton>
                                 <MenuItems transition anchor="bottom end"
                                            className="z-40 mt-2 w-52 rounded-2xl bg-white p-1.5 text-ink shadow-xl ring-1 ring-black/5 transition duration-100 data-[closed]:scale-95 data-[closed]:opacity-0">
                                     <div className="px-3 py-2 text-xs text-ink/50">Connecté : <span className="font-semibold text-ink">{who.name}</span></div>
+                                    <MenuItem>
+                                        <button type="button" onClick={() => setProfileOpen(true)} className="block w-full rounded-xl px-3 py-2.5 text-left text-sm data-[focus]:bg-wine-50">Ma photo de profil</button>
+                                    </MenuItem>
                                     <MenuItem>
                                         <a href="#/admin" className="block rounded-xl px-3 py-2.5 text-sm data-[focus]:bg-wine-50">Administration</a>
                                     </MenuItem>
@@ -369,6 +409,8 @@ function App() {
                 </ul>
             </nav>}
 
+            {who && <Profile open={profileOpen} onClose={() => setProfileOpen(false)} me={who} hasPhoto={!!avatars[who.id]} save={saveAvatar}/>}
+
             {token && who && showChrome && <Chat key={who.id} token={token} me={who} onSessionLost={logout}/>}
 
             <div aria-live="polite" className="pointer-events-none fixed inset-x-0 top-[calc(4.25rem+env(safe-area-inset-top))] z-[60] flex justify-center px-4 sm:top-20">
@@ -380,6 +422,7 @@ function App() {
                 </p>}
             </div>
         </div>
+        </AvatarContext.Provider>
     )
 }
 

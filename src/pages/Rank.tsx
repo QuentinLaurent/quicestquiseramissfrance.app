@@ -83,7 +83,7 @@ const Rank = ({phase, edition, editions, who, misses}: Props) => {
                                 + (scored && line.rank <= 3 && line.total > 0 ? MEDALS[line.rank - 1] : me ? "bg-white/15 text-white" : "bg-wine-50 text-wine-700")}>
                                 {line.rank}
                             </span>
-                            <Avatar name={line.name} className="hidden sm:inline-flex"/>
+                            <Avatar name={line.name} playerId={line.player_id}/>
                             <span className="min-w-0 flex-1">
                                 <span className="block truncate font-semibold">{line.name}{me && <span className="ml-2 text-xs font-normal text-gold-300">vous</span>}</span>
                                 {scored && <span className={"block truncate text-xs " + (me ? "text-white/70" : "text-ink/50")}>

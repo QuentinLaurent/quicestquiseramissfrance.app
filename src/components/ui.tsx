@@ -1,4 +1,5 @@
-import {ReactNode} from "react";
+import {ReactNode, useContext} from "react";
+import {AvatarContext} from "../lib/avatars.ts";
 import {Miss} from "../lib/game.ts";
 
 // Photo d'une miss, ou un monogramme si elle n'en a pas.
@@ -17,12 +18,16 @@ export const ResultBadge = ({result, className = ""}: { result: string, classNam
     </span>
 );
 
-export const Avatar = ({name, className = ""}: { name: string, className?: string }) => (
-    <span aria-hidden="true"
-          className={"inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-gold-300 to-gold-500 font-display text-base font-bold uppercase text-wine-950 " + className}>
-        {name.trim().slice(0, 1)}
-    </span>
-);
+// Photo de profil du joueur si elle est connue, sinon son initiale.
+export const Avatar = ({name, playerId, className = ""}: { name: string, playerId?: string, className?: string }) => {
+    const image = useContext(AvatarContext)[playerId ?? ""];
+    return image
+        ? <img alt="" src={image} className={"inline-block size-9 shrink-0 rounded-full bg-wine-100 object-cover " + className}/>
+        : <span aria-hidden="true"
+                className={"inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-gold-300 to-gold-500 font-display text-base font-bold uppercase text-wine-950 " + className}>
+            {name.trim().slice(0, 1)}
+        </span>;
+};
 
 export const EmptyState = ({title, children}: { title: string, children?: ReactNode }) => (
     <div className="card mx-auto max-w-md px-6 py-10 text-center">

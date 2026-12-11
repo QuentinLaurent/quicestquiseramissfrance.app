@@ -281,7 +281,7 @@ const Chat = ({token, me, onSessionLost}: Props) => {
                                 const grouped = i > 0 && messages[i - 1].player_id === m.player_id;
                                 return (
                                     <li key={m.id} className={"flex items-end gap-2 " + (mine ? "flex-row-reverse" : "")}>
-                                        {!mine && (grouped ? <span className="w-7 shrink-0"/> : <Avatar name={m.name} className="!size-7 !text-sm"/>)}
+                                        {!mine && (grouped ? <span className="w-7 shrink-0"/> : <Avatar name={m.name} playerId={m.player_id} className="!size-7 !text-sm"/>)}
                                         <div className={"max-w-[78%] " + (mine ? "text-right" : "")}>
                                             {!mine && !grouped && <p className="mb-0.5 px-1 text-xs font-semibold text-wine-700">{m.name}</p>}
                                             {m.gif_url && <img alt="GIF" src={m.gif_url} loading="lazy" className="inline-block max-h-40 max-w-full rounded-2xl bg-wine-100"/>}
