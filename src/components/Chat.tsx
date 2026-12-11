@@ -1,5 +1,6 @@
 import {FormEvent, useCallback, useEffect, useMemo, useRef, useState} from "react";
 import {ChatBubbleLeftRightIcon, ChevronDownIcon, ChevronUpIcon, GifIcon, PaperAirplaneIcon, XMarkIcon} from "@heroicons/react/24/solid";
+import {FaceSmileIcon} from "@heroicons/react/24/outline";
 import {Avatar} from "./ui.tsx";
 import {Gif, giphyKey, searchGifs} from "../lib/giphy.ts";
 import {supabase} from "../lib/supabase.ts";
@@ -12,6 +13,16 @@ interface Message {
     gif_url: string | null;
     created_at: string;
 }
+
+interface Reaction {
+    message_id: number;
+    emoji: string;
+    total: number;
+    mine: boolean;
+}
+
+// Même liste que côté base (fonction mf_chat_react).
+const EMOJIS = ["👍", "😂", "😮", "😭", "🔥", "❤️"];
 
 interface Props {
     token: string;
@@ -36,6 +47,8 @@ const Chat = ({token, me, onSessionLost}: Props) => {
     const [open, setOpen] = useState(false);
     const [messages, setMessages] = useState<Message[]>([]);
     const [loaded, setLoaded] = useState(false);
+    const [reactions, setReactions] = useState<Reaction[]>([]);
+    const [reactFor, setReactFor] = useState<number | null>(null);
     const [lastRead, setLastRead] = useState(() => storedLastRead(me.id));
     const [draft, setDraft] = useState("");
     const [sending, setSending] = useState(false);
@@ -66,6 +79,8 @@ const Chat = ({token, me, onSessionLost}: Props) => {
                 lastId.current = fresh[fresh.length - 1].id;
                 setMessages((previous) => [...previous, ...fresh]);
             }
+            const reacted = await supabase.rpc('mf_chat_reactions', {p_token: token});
+            if (!reacted.error) setReactions(reacted.data as Reaction[]);
         } finally {
             loading.current = false;
         }
@@ -122,6 +137,17 @@ const Chat = ({token, me, onSessionLost}: Props) => {
             return;
         }
         if (!gif) setDraft("");
+        await load();
+    }
+
+    const react = async (messageId: number, emoji: string) => {
+        setReactFor(null);
+        const {error} = await supabase.rpc('mf_chat_react', {p_token: token, p_message: messageId, p_emoji: emoji});
+        if (error) {
+            if (error.code === '28000') onSessionLost();
+            setError(error.message || "La réaction n'est pas partie.");
+            return;
+        }
         await load();
     }
 
@@ -263,7 +289,31 @@ const Chat = ({token, me, onSessionLost}: Props) => {
                                                 + (mine ? "bg-wine-600 text-white" : "bg-white text-ink shadow-sm ring-1 ring-black/5")}>
                                                 {m.body}
                                             </p>}
-                                            <p className="mt-0.5 px-1 text-[10px] text-ink/40">{timeOf(m.created_at)}</p>
+                                            <div className={"mt-1 flex flex-wrap items-center gap-1 " + (mine ? "justify-end" : "")}>
+                                                {reactions.filter((r) => r.message_id === m.id).map((r) => (
+                                                    <button key={r.emoji} type="button" onClick={() => react(m.id, r.emoji)} aria-pressed={r.mine}
+                                                            aria-label={`${r.emoji} ${r.total}${r.mine ? ", retirer ma réaction" : ", réagir aussi"}`}
+                                                            className={"inline-flex h-7 items-center gap-1 rounded-full px-2 text-xs font-semibold tabular-nums "
+                                                                + (r.mine ? "bg-gold-100 text-wine-900 ring-1 ring-gold-400" : "bg-white text-ink/70 ring-1 ring-black/10")}>
+                                                        <span className="text-sm leading-none">{r.emoji}</span>{r.total}
+                                                    </button>
+                                                ))}
+                                                <button type="button" onClick={() => setReactFor(reactFor === m.id ? null : m.id)}
+                                                        aria-expanded={reactFor === m.id} aria-label="Réagir à ce message"
+                                                        className="inline-flex size-7 items-center justify-center rounded-full text-ink/40 hover:bg-wine-50 hover:text-wine-700">
+                                                    <FaceSmileIcon className="size-5"/>
+                                                </button>
+                                                <span className="px-1 text-[10px] text-ink/40">{timeOf(m.created_at)}</span>
+                                            </div>
+                                            {reactFor === m.id && <div role="group" aria-label="Choisir une réaction"
+                                                                       className="mt-1 inline-flex gap-0.5 rounded-full bg-white p-1 shadow-md ring-1 ring-black/10">
+                                                {EMOJIS.map((emoji) => (
+                                                    <button key={emoji} type="button" onClick={() => react(m.id, emoji)} aria-label={`Réagir avec ${emoji}`}
+                                                            className="inline-flex size-9 items-center justify-center rounded-full text-xl leading-none hover:bg-wine-50 active:scale-90">
+                                                        {emoji}
+                                                    </button>
+                                                ))}
+                                            </div>}
                                         </div>
                                     </li>
                                 );
