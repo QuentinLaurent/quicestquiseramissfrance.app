@@ -225,14 +225,18 @@ const Chat = ({token, me, onSessionLost}: Props) => {
                             </button>
                         </div>
                         {gifError && <p role="alert" className="mt-2 text-sm text-red-700">{gifError}</p>}
-                        <div className="mt-3 grid min-h-0 flex-1 grid-cols-3 content-start gap-1.5 overflow-y-auto overscroll-contain">
-                            {gifs.map((gif) => (
-                                <button key={gif.id} type="button" onClick={() => pickGif(gif)} aria-label={gif.description}
-                                        className="aspect-square overflow-hidden rounded-xl bg-wine-100">
-                                    <img alt="" src={gif.preview} loading="lazy" className="size-full object-cover"/>
-                                </button>
-                            ))}
-                            {!gifBusy && !gifError && gifs.length === 0 && <p className="col-span-3 py-6 text-center text-sm text-ink/60">Aucun GIF trouvé.</p>}
+                        {/* La zone qui défile enveloppe la grille : si la grille était elle-même l'élément
+                            flexible, Safari écraserait ses lignes et les vignettes se chevaucheraient. */}
+                        <div className="mt-3 min-h-0 flex-1 overflow-y-auto overscroll-contain">
+                            <div className="grid grid-cols-3 gap-1.5">
+                                {gifs.map((gif) => (
+                                    <button key={gif.id} type="button" onClick={() => pickGif(gif)} aria-label={gif.description}
+                                            className="relative block w-full overflow-hidden rounded-xl bg-wine-100 pb-[100%]">
+                                        <img alt="" src={gif.preview} loading="lazy" className="absolute inset-0 size-full object-cover"/>
+                                    </button>
+                                ))}
+                            </div>
+                            {!gifBusy && !gifError && gifs.length === 0 && <p className="py-6 text-center text-sm text-ink/60">Aucun GIF trouvé.</p>}
                         </div>
                         <div className="mt-2 flex items-center justify-between gap-2">
                             <span className="text-[11px] font-semibold tracking-wide text-ink/50">Powered by GIPHY</span>
