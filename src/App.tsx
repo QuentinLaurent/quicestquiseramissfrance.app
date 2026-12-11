@@ -27,7 +27,7 @@ const PAGES: Page[] = ["login", "miss", "votes", "rank", "admin"];
 const TABS = [
     {page: "miss" as Page, label: "Les Miss", icon: UserGroupIcon, activeIcon: UserGroupSolid},
     {page: "votes" as Page, label: "Mes votes", icon: HeartIcon, activeIcon: HeartSolid},
-    {page: "rank" as Page, label: "Classement", icon: TrophyIcon, activeIcon: TrophySolid},
+    {page: "rank" as Page, label: "Règles et classement", icon: TrophyIcon, activeIcon: TrophySolid},
 ];
 
 interface Me {
@@ -350,7 +350,7 @@ function App() {
                         return (
                             <li key={tab.page}>
                                 <a href={`#/${tab.page}`} aria-current={active ? "page" : undefined}
-                                   className={"relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold " + (active ? "text-wine-600" : "text-ink/50")}>
+                                   className={"relative flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 text-center text-[11px] font-semibold leading-tight " + (active ? "text-wine-600" : "text-ink/50")}>
                                     <span className="relative">
                                         <Icon className="size-6"/>
                                         {tab.page === "votes" && votesPending && <span className="absolute -right-1 -top-0.5 size-2.5 rounded-full bg-gold-500 ring-2 ring-white">
