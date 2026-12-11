@@ -7,6 +7,11 @@ L'app est installable sur téléphone (PWA) : « Ajouter à l'écran d'accueil �
 navigateur. Elle se met à jour toute seule à chaque publication ; les photos restent
 visibles hors connexion, les votes et le classement demandent le réseau.
 
+Les joueurs connectés disposent d'un tchat flottant (table `mf_messages`, lisible
+uniquement via les fonctions `mf_chat_list` et `mf_chat_send`). Les GIF passent par Giphy :
+créer une clé publique de type « Web SDK » restreinte au domaine, et l'enregistrer dans le
+secret `VITE_GIPHY_KEY` du dépôt GitHub. Sans ce secret, le tchat fonctionne sans GIF.
+
 ## Développement
 
 ```

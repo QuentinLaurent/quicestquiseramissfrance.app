@@ -26,6 +26,9 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run build
+        env:
+          # Clé Giphy publique (type Web SDK, restreinte au domaine). Sans elle, le tchat n'a pas de GIF.
+          VITE_GIPHY_KEY: ${{ secrets.VITE_GIPHY_KEY }}
       - name: Publier dist/ sur gh-pages
         run: |
           cd dist

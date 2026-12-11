@@ -14,6 +14,7 @@ import Rank from "./pages/Rank.tsx";
 import Admin from "./pages/Admin.tsx";
 import Login from "./pages/Login.tsx";
 import {Avatar} from "./components/ui.tsx";
+import Chat from "./components/Chat.tsx";
 import {candidatesFor, FINISHED_PHASE, Miss, PHASES, Player, VoteRecord} from "./lib/game.ts";
 import {photoUrl, supabase} from "./lib/supabase.ts";
 
@@ -307,7 +308,7 @@ function App() {
                 Hors connexion : les votes et le classement reprendront au retour du réseau.
             </p>}
 
-            <main className={"mx-auto w-full max-w-5xl flex-1 px-4 pt-5 sm:pt-8 " + (showChrome ? "pb-28 sm:pb-12" : "pb-10")}>
+            <main className={"mx-auto w-full max-w-5xl flex-1 px-4 pt-5 sm:pt-8 " + (showChrome ? (token ? "pb-44 sm:pb-24" : "pb-28 sm:pb-12") : "pb-10")}>
                 {showChrome && page !== "admin" && page !== "votes" && edition && <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-wine-800 to-wine-950 px-4 py-3 text-white shadow-sm">
                     <div className="min-w-0">
                         <p className="text-[11px] font-semibold uppercase tracking-widest text-gold-300">
@@ -364,7 +365,9 @@ function App() {
                 </ul>
             </nav>}
 
-            <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-[60] flex justify-center px-4 sm:bottom-6">
+            {token && who && showChrome && <Chat key={who.id} token={token} me={who} onSessionLost={logout}/>}
+
+            <div aria-live="polite" className="pointer-events-none fixed inset-x-0 top-[calc(4.25rem+env(safe-area-inset-top))] z-[60] flex justify-center px-4 sm:top-20">
                 {toast && <p key={toast.id}
                              className={"pointer-events-auto flex max-w-sm items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold shadow-lg "
                                  + (toast.ok ? "bg-wine-900 text-white" : "bg-red-600 text-white")}>
