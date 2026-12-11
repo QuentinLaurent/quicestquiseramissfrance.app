@@ -1,5 +1,4 @@
 import {useEffect, useMemo, useState} from "react";
-import {ChevronDownIcon} from "@heroicons/react/20/solid";
 import {Avatar, EmptyState} from "../components/ui.tsx";
 import {Miss, PHASES, RankingRow} from "../lib/game.ts";
 import {supabase} from "../lib/supabase.ts";
@@ -52,45 +51,9 @@ const Rank = ({phase, edition, editions, who, misses}: Props) => {
 
     return (
         <section>
-            <h1 className="page-title">Règles et classement</h1>
-
-            <details className="card group mt-5" open={!scored}>
-                <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 font-semibold text-wine-900 sm:px-5 [&::-webkit-details-marker]:hidden">
-                    Les règles du jeu
-                    <ChevronDownIcon className="size-5 shrink-0 transition group-open:rotate-180"/>
-                </summary>
-                <div className="space-y-4 border-t border-wine-100 px-4 py-4 text-sm sm:px-5">
-                    <p className="text-ink/70">
-                        Quatre phases de vote se succèdent pendant la soirée. Chaque bon pronostic rapporte des points,
-                        ajoutés au classement dès que la phase est clôturée.
-                    </p>
-                    <ol className="grid gap-3 sm:grid-cols-2">
-                        {PHASES.map((p) => (
-                            <li key={p.number} className="rounded-xl bg-wine-50 p-3">
-                                <p className="font-display text-base font-bold text-wine-900">{p.title}</p>
-                                <p className="text-xs text-ink/60">{p.intro}</p>
-                                <ul className="mt-2 space-y-1">
-                                    {p.scoring.map((rule) => (
-                                        <li key={rule.label} className="flex items-baseline justify-between gap-3">
-                                            <span>{rule.label}</span>
-                                            <span className="shrink-0 font-bold tabular-nums text-wine-700">+{rule.points} {rule.points > 1 ? "pts" : "pt"}</span>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </li>
-                        ))}
-                    </ol>
-                    <ul className="list-disc space-y-1 pl-5 text-ink/70">
-                        <li>Une même miss ne peut être choisie qu'une fois par phase.</li>
-                        <li>Vos choix restent modifiables tant que la phase est ouverte.</li>
-                        <li>Dans le tiercé, une miss du podium rapporte ses points même placée dans la mauvaise case ; le bonus demande l'ordre exact.</li>
-                        <li>En cas d'égalité, les joueurs partagent le même rang.</li>
-                    </ul>
-                </div>
-            </details>
-
-            <h2 className="mt-8 font-display text-xl font-bold text-wine-900">Classement</h2>
+            <h1 className="page-title">Classement</h1>
             <p className="text-sm text-ink/60">Miss France {selectedEdition}</p>
+
 
             {editions.length > 1 && <div className="mt-4 flex flex-wrap gap-2" role="tablist" aria-label="Édition">
                 {editions.map((e) => (
@@ -102,7 +65,8 @@ const Rank = ({phase, edition, editions, who, misses}: Props) => {
             </div>}
 
             {!scored && <p className="mt-4 rounded-2xl bg-gold-100 px-4 py-3 text-sm text-wine-900">
-                Les points arrivent à la clôture de la 1ère phase de vote.
+                Les points arrivent à la clôture de la 1ère phase de vote.{" "}
+                <a href="#/rules" className="font-semibold underline underline-offset-2">Voir les règles</a>
             </p>}
 
             {rows !== null && ranking.length === 0 && <div className="mt-6">

@@ -1,7 +1,8 @@
 import {useCallback, useEffect, useMemo, useState} from "react";
 import {Menu, MenuButton, MenuItem, MenuItems} from "@headlessui/react";
-import {HeartIcon, TrophyIcon, UserGroupIcon} from "@heroicons/react/24/outline";
+import {BookOpenIcon, HeartIcon, TrophyIcon, UserGroupIcon} from "@heroicons/react/24/outline";
 import {
+    BookOpenIcon as BookOpenSolid,
     HeartIcon as HeartSolid,
     TrophyIcon as TrophySolid,
     UserGroupIcon as UserGroupSolid,
@@ -11,6 +12,7 @@ import logoLight from './assets/logo-light.svg'
 import Home, {PickState} from "./pages/Home.tsx";
 import Vote from "./pages/Vote.tsx";
 import Rank from "./pages/Rank.tsx";
+import Rules from "./pages/Rules.tsx";
 import Admin from "./pages/Admin.tsx";
 import Login from "./pages/Login.tsx";
 import {Avatar} from "./components/ui.tsx";
@@ -21,13 +23,14 @@ import {photoUrl, supabase} from "./lib/supabase.ts";
 
 const SESSION_STORAGE_KEY = "qcqsmf.session";
 
-type Page = "login" | "miss" | "votes" | "rank" | "admin";
-const PAGES: Page[] = ["login", "miss", "votes", "rank", "admin"];
+type Page = "login" | "miss" | "votes" | "rank" | "rules" | "admin";
+const PAGES: Page[] = ["login", "miss", "votes", "rank", "rules", "admin"];
 
 const TABS = [
     {page: "miss" as Page, label: "Les Miss", icon: UserGroupIcon, activeIcon: UserGroupSolid},
     {page: "votes" as Page, label: "Mes votes", icon: HeartIcon, activeIcon: HeartSolid},
-    {page: "rank" as Page, label: "Règles et classement", icon: TrophyIcon, activeIcon: TrophySolid},
+    {page: "rank" as Page, label: "Classement", icon: TrophyIcon, activeIcon: TrophySolid},
+    {page: "rules" as Page, label: "Règles", icon: BookOpenIcon, activeIcon: BookOpenSolid},
 ];
 
 interface Me {
@@ -333,6 +336,7 @@ function App() {
                 {page === "votes" && <Vote phase={phase} misses={misses} votes={votes} loggedIn={!!token} vote={vote}
                                            goLogin={() => navigate("login")} goRank={() => navigate("rank")}/>}
                 {page === "rank" && <Rank phase={phase} edition={edition} editions={editions} who={who} misses={allMisses}/>}
+                {page === "rules" && <Rules/>}
                 {page === "admin" && <Admin phase={phase} edition={edition} misses={misses} users={users}
                                             reloadGame={loadGame} reloadMisses={loadMisses} reloadPlayers={loadPlayers}/>}
 
@@ -343,7 +347,7 @@ function App() {
 
             {showChrome && <nav aria-label="Navigation principale"
                                 className="fixed inset-x-0 bottom-0 z-30 border-t border-wine-100 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden">
-                <ul className="mx-auto grid max-w-md grid-cols-3">
+                <ul className="mx-auto grid max-w-md grid-cols-4">
                     {TABS.map((tab) => {
                         const active = page === tab.page;
                         const Icon = active ? tab.activeIcon : tab.icon;
